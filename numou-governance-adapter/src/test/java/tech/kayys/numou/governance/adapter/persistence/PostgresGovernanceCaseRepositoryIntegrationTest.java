@@ -108,6 +108,10 @@ class PostgresGovernanceCaseRepositoryIntegrationTest {
         repository.finalizeCase("tenant-a", deliberating.revision(), closed, decision);
         assertEquals(closed, repository.findCase("tenant-a", opened.id()).orElseThrow());
         assertEquals(decision, repository.findDecision("tenant-a", decision.id()).orElseThrow());
+        GovernanceDeliberation closedSession = repository.findDeliberation("tenant-a", session.id()).orElseThrow();
+        assertEquals(GovernanceDeliberation.Status.CLOSED, closedSession.status());
+        assertEquals(2, closedSession.revision());
+        assertEquals(decision.decidedAt(), closedSession.endedAt());
 
         GovernanceResolution resolution = GovernanceResolution.issue(UUID.randomUUID(), decision,
                 "RES-001", "Budget approval", "The budget is approved.", now.plusSeconds(360), now.plusSeconds(360));
