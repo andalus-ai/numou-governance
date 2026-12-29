@@ -9,6 +9,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 import tech.kayys.numou.governance.domain.ActorRef;
 import tech.kayys.numou.governance.domain.ConflictOfInterest;
 import tech.kayys.numou.governance.domain.ParticipationEvaluator;
+import tech.kayys.numou.governance.domain.ParticipationDecision;
 import tech.kayys.numou.governance.domain.Recusal;
 import tech.kayys.numou.governance.domain.SubjectRef;
 
