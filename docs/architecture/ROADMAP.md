@@ -6,6 +6,7 @@
 - [x] M3 domain slice — governance case/session lifecycle, quorum and ballot evaluation, immutable decision records, binding-resolution guard and supersession references for appeals/corrections.
 - [x] M3 application slice — tenant-scoped case repository port, trusted actor checks, actor/case-bound authority and participation evidence, ballot recording, decision finalization and resolution issuance use cases. Persistence adapters remain future work.
 - [x] M4 initial slice — versioned Council/review body profiles, advisory/voting/consensus mode invariants, tenant-scoped profile registration and mandate/profile compatibility checks. Sharia Council remains a profile variant; Sharia methodology stays in numou-sharia.
-- [ ] M5 — JDBC persistence, migrations, outbox, Security/Gamelan/Document adapters, APIs and integration verification.
+- [x] M5 first persistence slice — PostgreSQL profile revision schema and JDBC adapter with immutable revision rows, tenant-scoped keys, compare-and-set head advancement and Testcontainers integration coverage.
+- [ ] M5 follow-up — persistence for remaining governance aggregates, transactional outbox based on confirmed shared Numou contracts, Security/Gamelan/Document integrations, APIs and operational readiness.
 
-M1–M3 are domain/application contract slices, not production readiness. No JDBC persistence, event delivery, runtime Security adapter or API is included. Delegation currently enforces framework/decision/outcome/time non-escalation; quantitative limits, mandate-specific delegation policies and durable delegation provenance remain future work.
+M1–M4 are domain/application contract slices, not production readiness. M5 currently persists body profiles only. Delegation currently enforces framework/decision/outcome/time non-escalation; quantitative limits, mandate-specific delegation policies and durable delegation provenance remain future work.

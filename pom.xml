@@ -16,6 +16,7 @@
     <modules>
         <module>numou-governance-domain</module>
         <module>numou-governance-application</module>
+        <module>numou-governance-adapter</module>
     </modules>
     <repositories>
         <repository>
