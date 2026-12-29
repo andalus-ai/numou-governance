@@ -35,6 +35,30 @@ class AuthorityEvaluatorTest {
         assertEquals(AuthorityDecision.Reason.ASSIGNMENT_NOT_FOUND, result.reason());
     }
 
+    @Test void acceptsDelegatedAuthorityOnlyWhenTheFullChainIsValid() {
+        var principal = new ActorRef("identity:principal");
+        var root = new AuthorityAssignment(UUID.randomUUID(), frameworkId, principal,
+                "INVESTMENT_APPROVAL", Set.of("APPROVE", "REJECT"),
+                now.minusSeconds(120), null, null, true);
+        var delegated = new AuthorityAssignment(UUID.randomUUID(), frameworkId, actor,
+                "INVESTMENT_APPROVAL", Set.of("APPROVE"),
+                now.minusSeconds(60), null, root.id(), true);
+        var result = evaluator.evaluate(framework, mandate, null, List.of(root, delegated),
+                actor, "INVESTMENT_APPROVAL", "APPROVE", now);
+        assertTrue(result.authorized());
+        assertEquals(delegated.id(), result.assignmentId());
+    }
+
+    @Test void rejectsDelegationWhenTheAncestorIsMissing() {
+        var delegated = new AuthorityAssignment(UUID.randomUUID(), frameworkId, actor,
+                "INVESTMENT_APPROVAL", Set.of("APPROVE"),
+                now.minusSeconds(60), null, UUID.randomUUID(), true);
+        var result = evaluator.evaluate(framework, mandate, null, List.of(delegated),
+                actor, "INVESTMENT_APPROVAL", "APPROVE", now);
+        assertFalse(result.authorized());
+        assertEquals(AuthorityDecision.Reason.DELEGATION_INVALID, result.reason());
+    }
+
     @Test void rejectsExpiredAppointment() {
         var expired = new Appointment(appointment.id(), appointment.bodyId(), actor, "MEMBER",
                 now.minusSeconds(120), now.minusSeconds(1), true);
