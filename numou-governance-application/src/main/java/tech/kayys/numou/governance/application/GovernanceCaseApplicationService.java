@@ -4,6 +4,7 @@ import tech.kayys.numou.governance.domain.*;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
+import java.time.Clock;
 import java.util.UUID;
 
 /**
@@ -17,11 +18,18 @@ import java.util.UUID;
 public final class GovernanceCaseApplicationService {
     private final GovernanceCaseRepository repository;
     private final GovernanceDecisionEvaluator decisionEvaluator;
+    private final Clock clock;
 
     public GovernanceCaseApplicationService(GovernanceCaseRepository repository,
                                             GovernanceDecisionEvaluator decisionEvaluator) {
+        this(repository, decisionEvaluator, Clock.systemUTC());
+    }
+
+    public GovernanceCaseApplicationService(GovernanceCaseRepository repository,
+                                            GovernanceDecisionEvaluator decisionEvaluator, Clock clock) {
         this.repository = Objects.requireNonNull(repository, "repository");
         this.decisionEvaluator = Objects.requireNonNull(decisionEvaluator, "decisionEvaluator");
+        this.clock = Objects.requireNonNull(clock, "clock");
     }
 
     public void openCase(GovernanceExecutionContext context, GovernanceCase governanceCase) {
@@ -35,27 +43,30 @@ public final class GovernanceCaseApplicationService {
     }
 
     public void beginDeliberation(GovernanceExecutionContext context, UUID caseId,
-                                  GovernanceDeliberation session, AuthorityDecision authority) {
-        requireAuthority(context, authority, null);
+                                  GovernanceDeliberation session, GovernanceAuthorityEvidence authority) {
+        Objects.requireNonNull(session, "session");
         GovernanceCase current = repository.findCase(context.tenantId(), caseId)
                 .orElseThrow(() -> new IllegalArgumentException("governance case not found"));
+        requireAuthority(context, authority, current, "BEGIN_DELIBERATION");
         if (!caseId.equals(session.caseId()))
             throw new IllegalArgumentException("deliberation session belongs to another case");
-        if (!current.mandateId().equals(authority.mandateId()))
-            throw new IllegalArgumentException("authority mandate does not govern this case");
+        if (session.status() != GovernanceDeliberation.Status.OPEN || session.revision() != 1)
+            throw new IllegalArgumentException("new deliberation sessions must start OPEN at revision 1");
         GovernanceCase next = current.beginDeliberation();
         repository.beginDeliberation(context.tenantId(), current.revision(), next, session);
     }
 
     public void recordVote(GovernanceExecutionContext context, GovernanceVote vote,
-                           ParticipationDecision participation) {
+                           GovernanceParticipationEvidence participation) {
         Objects.requireNonNull(context, "context");
         Objects.requireNonNull(vote, "vote");
         Objects.requireNonNull(participation, "participation");
         if (!context.actor().equals(vote.voter()))
             throw new IllegalArgumentException("ballot voter must match the trusted execution actor");
-        if (!participation.eligible())
-            throw new IllegalArgumentException("actor is not eligible to participate: " + participation.reason());
+        if (!participation.actor().equals(context.actor()) || !participation.caseId().equals(vote.caseId()))
+            throw new IllegalArgumentException("participation evidence is for another actor or case");
+        if (!participation.decision().eligible())
+            throw new IllegalArgumentException("actor is not eligible to participate: " + participation.decision().reason());
         GovernanceCase governanceCase = repository.findCase(context.tenantId(), vote.caseId())
                 .orElseThrow(() -> new IllegalArgumentException("governance case not found"));
         if (governanceCase.status() != GovernanceCase.Status.DELIBERATING)
@@ -68,17 +79,16 @@ public final class GovernanceCaseApplicationService {
                                                UUID decisionId, GovernanceDecision.Nature nature,
                                                String outcomeCode, String rationale, int decisionRevision,
                                                QuorumPolicy quorumPolicy, Set<ActorRef> eligibleVoters,
-                                               AuthorityDecision authority) {
+                                               GovernanceAuthorityEvidence authority) {
         Objects.requireNonNull(context, "context");
         Objects.requireNonNull(nature, "nature");
         Objects.requireNonNull(outcomeCode, "outcomeCode");
         Objects.requireNonNull(rationale, "rationale");
         Objects.requireNonNull(quorumPolicy, "quorumPolicy");
         Objects.requireNonNull(eligibleVoters, "eligibleVoters");
-        requireAuthority(context, authority, outcomeCode);
-
         GovernanceCase current = repository.findCase(context.tenantId(), caseId)
                 .orElseThrow(() -> new IllegalArgumentException("governance case not found"));
+        requireAuthority(context, authority, current, outcomeCode);
         if (current.status() != GovernanceCase.Status.DELIBERATING)
             throw new IllegalStateException("only a deliberating case can be finalized");
         if (!current.mandateId().equals(authority.mandateId()))
@@ -88,7 +98,7 @@ public final class GovernanceCaseApplicationService {
         DecisionEvaluation evaluation = decisionEvaluator.evaluate(caseId, quorumPolicy, eligibleVoters, votes);
         GovernanceDecision decision = new GovernanceDecision(decisionId, current.id(), current.frameworkId(),
                 current.mandateId(), nature, evaluation.result(), outcomeCode, rationale,
-                java.time.Instant.now(), decisionRevision, null, null);
+                clock.instant(), decisionRevision, null, null);
         GovernanceCase closed = current.close(decision.decidedAt());
         repository.finalizeCase(context.tenantId(), current.revision(), closed, decision);
         return evaluation;
@@ -97,25 +107,28 @@ public final class GovernanceCaseApplicationService {
     public void issueResolution(GovernanceExecutionContext context, UUID decisionId, UUID resolutionId,
                                 String resolutionNumber, String title, String operativeText,
                                 java.time.Instant issuedAt, java.time.Instant effectiveAt,
-                                AuthorityDecision authority) {
+                                GovernanceAuthorityEvidence authority) {
         Objects.requireNonNull(context, "context");
-        Objects.requireNonNull(authority, "authority");
-        requireAuthority(context, authority, "ISSUE_RESOLUTION");
         GovernanceDecision decision = repository.findDecision(context.tenantId(), decisionId)
                 .orElseThrow(() -> new IllegalArgumentException("governance decision not found"));
-        if (!authority.mandateId().equals(decision.mandateId()))
-            throw new IllegalArgumentException("authority mandate does not govern this decision");
+        GovernanceCase governanceCase = repository.findCase(context.tenantId(), decision.caseId())
+                .orElseThrow(() -> new IllegalArgumentException("governance case not found"));
+        requireAuthority(context, authority, governanceCase, "ISSUE_RESOLUTION");
         GovernanceResolution resolution = GovernanceResolution.issue(resolutionId, decision,
                 resolutionNumber, title, operativeText, issuedAt, effectiveAt);
         repository.issueResolution(context.tenantId(), resolution);
     }
 
     private static void requireAuthority(GovernanceExecutionContext context,
-                                         AuthorityDecision authority, String outcomeCode) {
+                                         GovernanceAuthorityEvidence evidence,
+                                         GovernanceCase governanceCase, String outcomeCode) {
         Objects.requireNonNull(context, "context");
-        Objects.requireNonNull(authority, "authority");
-        if (!authority.authorized()) throw new IllegalArgumentException("governance authority is required");
-        if (outcomeCode != null && !authority.permittedOutcomes().contains(outcomeCode))
-            throw new IllegalArgumentException("outcome is not permitted by the evaluated mandate");
+        Objects.requireNonNull(evidence, "authority");
+        if (!context.actor().equals(evidence.actor())
+                || !governanceCase.frameworkId().equals(evidence.frameworkId())
+                || !governanceCase.mandateId().equals(evidence.mandateId())
+                || !governanceCase.decisionType().equals(evidence.decisionType())
+                || !outcomeCode.equals(evidence.outcomeCode()))
+            throw new IllegalArgumentException("authority evidence does not match actor, case or requested outcome");
     }
 }
