@@ -28,10 +28,11 @@ class GovernanceDecisionEvaluatorTest {
     }
 
     @Test void abstentionsCountTowardQuorumButNotAffirmativeRatio() {
-        var policy = new QuorumPolicy(3, 3, new BigDecimal("0.60"));
-        var result = evaluator.evaluate(caseId, policy, Set.of(a,b,c), List.of(
+        var d = new ActorRef("person:d");
+        var policy = new QuorumPolicy(4, 4, new BigDecimal("0.60"));
+        var result = evaluator.evaluate(caseId, policy, Set.of(a,b,c,d), List.of(
                 vote(a, GovernanceVote.Choice.APPROVE), vote(b, GovernanceVote.Choice.ABSTAIN),
-                vote(c, GovernanceVote.Choice.REJECT)));
+                vote(c, GovernanceVote.Choice.REJECT), vote(d, GovernanceVote.Choice.REJECT)));
         assertEquals(DecisionEvaluation.Result.REJECTED, result.result());
     }
 
