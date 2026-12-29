@@ -128,8 +128,6 @@ public final class PostgresGovernanceParticipationRepository
         return type == null ? null : new SubjectRef(type, value);
     }
 
-    private static InstantValue unused() { return null; }
-
     private static java.time.Instant instantOrNull(ResultSet row, String column) throws SQLException {
         Timestamp value = row.getTimestamp(column);
         return value == null ? null : value.toInstant();
@@ -163,6 +161,4 @@ public final class PostgresGovernanceParticipationRepository
         return new IllegalStateException("Unable to load governance " + operation
                 + " for actor " + actor.value() + " in tenant " + tenantId, failure);
     }
-
-    private record InstantValue() {}
 }
