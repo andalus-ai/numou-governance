@@ -3,7 +3,7 @@
 - [x] M0 — ownership and sibling-boundary audit at architecture level.
 - [x] M1 foundation slice — Maven reactor, framework-neutral domain model, effective-dated authority evaluator, tenant-scoped application read port and trusted actor context.
 - [x] M2 initial safeguards — bounded delegation-chain validation, conflict declarations, recusal records and tenant-scoped participation evaluation.
-- [ ] M3 — governance cases, deliberation, quorum, voting, immutable decisions, resolutions, appeals and corrections.
+- [x] M3 domain slice — governance case/session lifecycle, quorum and ballot evaluation, immutable decision records, binding-resolution guard and supersession references for appeals/corrections. Application persistence/orchestration remains future work.
 - [ ] M4 — Council/review profiles and optional Sharia Council integration.
 - [ ] M5 — JDBC persistence, migrations, outbox, Security/Gamelan/Document adapters, APIs and integration verification.
 
