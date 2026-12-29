@@ -100,7 +100,7 @@ public final class GovernanceCaseApplicationService {
                                 AuthorityDecision authority) {
         Objects.requireNonNull(context, "context");
         Objects.requireNonNull(authority, "authority");
-        if (!authority.authorized()) throw new IllegalArgumentException("governance authority is required");
+        requireAuthority(context, authority, "ISSUE_RESOLUTION");
         GovernanceDecision decision = repository.findDecision(context.tenantId(), decisionId)
                 .orElseThrow(() -> new IllegalArgumentException("governance decision not found"));
         if (!authority.mandateId().equals(decision.mandateId()))
