@@ -57,6 +57,6 @@ CREATE INDEX ix_governance_recusal_actor_scope
        (tenant_id, actor, governance_case_id, governed_subject_type, governed_subject_value);
 
 COMMENT ON TABLE governance.conflict_of_interest IS
-    'Tenant-scoped governance conflict declarations and assessments; evidence files remain in Document.';
+    'Tenant-scoped governance conflict declarations and assessments. Evidence files remain in Document.';
 COMMENT ON TABLE governance.recusal IS
     'Tenant-scoped participation recusals; Security authorization and governance authority remain separate.';
