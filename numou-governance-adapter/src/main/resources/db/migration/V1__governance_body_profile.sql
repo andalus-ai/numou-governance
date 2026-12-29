@@ -78,4 +78,4 @@ CREATE INDEX ix_governance_body_profile_revision_framework
 COMMENT ON TABLE governance.body_profile_revision IS
     'Immutable, tenant-scoped governance body profile revisions. Authority remains in mandates.';
 COMMENT ON TABLE governance.body_profile_head IS
-    'Current profile revision pointer; updates must compare the expected prior revision.';
+    'Current profile revision pointer, updates must compare the expected prior revision.';
