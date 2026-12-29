@@ -17,7 +17,7 @@ class GovernanceCaseAndResolutionTest {
         assertEquals(GovernanceCase.Status.OPEN, opened.status());
         assertEquals(2, deliberating.revision());
         assertEquals(GovernanceCase.Status.CLOSED, closed.status());
-        assertThrows(IllegalStateException.class, opened::beginDeliberation);
+        assertThrows(IllegalStateException.class, closed::beginDeliberation);
     }
 
     @Test void onlyApprovedBindingDecisionCanIssueResolution() {
