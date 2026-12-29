@@ -21,8 +21,11 @@ public final class EvaluateGovernanceParticipation {
                                          SubjectRef governedSubject, String decisionType, Instant at) {
         Objects.requireNonNull(context, "trusted execution context");
         Objects.requireNonNull(governanceCaseId, "governanceCaseId");
+        var conflicts = repository.findConflicts(context.tenantId(), context.actor(),
+                governanceCaseId, governedSubject);
+        var recusals = repository.findRecusals(context.tenantId(), context.actor(),
+                governanceCaseId, governedSubject);
         return evaluator.evaluate(context.actor(), governanceCaseId, governedSubject, decisionType,
-                repository.findConflicts(context.tenantId(), governanceCaseId),
-                repository.findRecusals(context.tenantId(), governanceCaseId), at);
+                conflicts, recusals, at);
     }
 }
