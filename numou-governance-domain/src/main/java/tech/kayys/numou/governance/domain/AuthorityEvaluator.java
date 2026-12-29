@@ -18,13 +18,15 @@ public final class AuthorityEvaluator {
         if (framework == null || !framework.active())
             return deny(AuthorityDecision.Reason.FRAMEWORK_INACTIVE);
         if (mandate == null) return deny(AuthorityDecision.Reason.MANDATE_NOT_FOUND);
-        if (!mandate.effectiveAt(at)) return deny(AuthorityDecision.Reason.MANDATE_INACTIVE);
+        if (!mandate.frameworkId().equals(framework.id()) || !mandate.effectiveAt(at))
+            return deny(AuthorityDecision.Reason.MANDATE_INACTIVE);
         if (!mandate.decisionType().equals(decisionType))
             return deny(AuthorityDecision.Reason.DECISION_TYPE_NOT_GRANTED);
         if (!mandate.allowedOutcomes().contains(requestedOutcome))
             return deny(AuthorityDecision.Reason.OUTCOME_NOT_GRANTED);
         if (appointment == null) return deny(AuthorityDecision.Reason.APPOINTMENT_REQUIRED);
-        if (!appointment.appointee().equals(actor) || !appointment.effectiveAt(at))
+        if (!appointment.bodyId().equals(mandate.bodyId())
+                || !appointment.appointee().equals(actor) || !appointment.effectiveAt(at))
             return deny(AuthorityDecision.Reason.APPOINTMENT_INACTIVE);
 
         for (AuthorityAssignment assignment : assignments) {
@@ -32,6 +34,9 @@ public final class AuthorityEvaluator {
                     || !assignment.effectiveAt(at)) continue;
             if (!assignment.decisionType().equals(decisionType)) continue;
             if (!assignment.allowedOutcomes().contains(requestedOutcome)) continue;
+            // Delegated grants are rejected until the complete delegator chain can be verified.
+            if (assignment.delegatedFromAssignmentId() != null)
+                return deny(AuthorityDecision.Reason.DELEGATION_INVALID);
             return new AuthorityDecision(true, AuthorityDecision.Reason.AUTHORIZED,
                     assignment.allowedOutcomes(), mandate.id(), assignment.id());
         }
