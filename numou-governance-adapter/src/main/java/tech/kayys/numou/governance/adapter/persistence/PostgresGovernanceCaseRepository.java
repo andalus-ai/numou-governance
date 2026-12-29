@@ -75,11 +75,16 @@ public final class PostgresGovernanceCaseRepository implements GovernanceCaseRep
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """;
     private static final String INSERT_VOTE = """
+            WITH eligible_case AS (
+                SELECT c.case_id
+                  FROM governance.governance_case c
+                 WHERE c.tenant_id = ? AND c.case_id = ? AND c.status = 'DELIBERATING'
+                 FOR UPDATE
+            )
             INSERT INTO governance.governance_vote
                 (tenant_id, vote_id, case_id, voter, choice, cast_at)
-            SELECT ?, ?, c.case_id, ?, ?, ?
-              FROM governance.governance_case c
-             WHERE c.tenant_id = ? AND c.case_id = ? AND c.status = 'DELIBERATING'
+            SELECT ?, ?, eligible_case.case_id, ?, ?, ?
+              FROM eligible_case
             ON CONFLICT (tenant_id, case_id, voter) DO NOTHING
             """;
     private static final String ADVANCE_TO_CLOSED = """
@@ -87,6 +92,12 @@ public final class PostgresGovernanceCaseRepository implements GovernanceCaseRep
                SET status = 'CLOSED', revision = ?, updated_at = now()
              WHERE tenant_id = ? AND case_id = ?
                AND status = 'DELIBERATING' AND revision = ?
+            """;
+    private static final String CLOSE_OPEN_DELIBERATION = """
+            UPDATE governance.deliberation
+               SET status = 'CLOSED', ended_at = ?, revision = revision + 1
+             WHERE tenant_id = ? AND case_id = ? AND status = 'OPEN'
+               AND started_at <= ?
             """;
     private static final String INSERT_DECISION = """
             INSERT INTO governance.governance_decision
@@ -251,12 +262,12 @@ public final class PostgresGovernanceCaseRepository implements GovernanceCaseRep
         try (Connection c = dataSource.getConnection();
              PreparedStatement s = c.prepareStatement(INSERT_VOTE)) {
             s.setString(1, tenantId);
-            s.setObject(2, vote.id());
-            s.setString(3, vote.voter().value());
-            s.setString(4, vote.choice().name());
-            s.setTimestamp(5, Timestamp.from(vote.castAt()));
-            s.setString(6, tenantId);
-            s.setObject(7, vote.caseId());
+            s.setObject(2, vote.caseId());
+            s.setString(3, tenantId);
+            s.setObject(4, vote.id());
+            s.setString(5, vote.voter().value());
+            s.setString(6, vote.choice().name());
+            s.setTimestamp(7, Timestamp.from(vote.castAt()));
             return s.executeUpdate() == 1;
         } catch (SQLException e) {
             throw persistenceFailure("record governance ballot", tenantId, vote.id(), e);
@@ -284,6 +295,15 @@ public final class PostgresGovernanceCaseRepository implements GovernanceCaseRep
                 update.setInt(4, expectedCaseRevision);
                 if (update.executeUpdate() != 1) {
                     throw new OptimisticCaseRevisionException(tenantId, closedCase.id(), expectedCaseRevision);
+                }
+            }
+            try (PreparedStatement closeSession = c.prepareStatement(CLOSE_OPEN_DELIBERATION)) {
+                closeSession.setTimestamp(1, Timestamp.from(decision.decidedAt()));
+                closeSession.setString(2, tenantId);
+                closeSession.setObject(3, closedCase.id());
+                closeSession.setTimestamp(4, Timestamp.from(decision.decidedAt()));
+                if (closeSession.executeUpdate() != 1) {
+                    throw new IllegalStateException("finalization requires exactly one active deliberation session");
                 }
             }
             insertDecision(c, tenantId, decision);
