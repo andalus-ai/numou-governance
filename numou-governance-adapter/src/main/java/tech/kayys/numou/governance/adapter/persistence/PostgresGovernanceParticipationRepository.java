@@ -153,7 +153,6 @@ public final class PostgresGovernanceParticipationRepository
         if (governanceCaseId == null || governanceCaseId.isBlank()) {
             throw new IllegalArgumentException("governanceCaseId must not be blank");
         }
-        Objects.requireNonNull(governedSubject, "governedSubject");
     }
 
     private static IllegalStateException persistenceFailure(String operation, String tenantId,
