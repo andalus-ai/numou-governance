@@ -5,7 +5,7 @@ Domain-neutral governance capability for organizations, ventures, partnerships a
 The initial implementation establishes framework-neutral governance domain and application contracts. It does not provide a workflow engine, identity registry, authorization engine, document store, generic audit platform, accounting ledger or payment executor.
 
 ## Modules
-- `numou-governance-domain`: typed references, governance framework/body/mandate, effective-dated appointment/authority assignment, delegation-chain validation, conflict-of-interest and recusal models, governance cases and deliberation sessions, quorum/vote evaluation, immutable decisions and formal resolutions.
+- `numou-governance-domain`: typed references, governance framework/body/mandate, effective-dated appointment/authority assignment, delegation-chain validation, conflict-of-interest and recusal models, governance cases and deliberation sessions, quorum/vote evaluation, immutable decisions and formal resolutions, versioned council/review profiles.
 - `numou-governance-application`: trusted execution context, tenant-scoped authority/participation/case ports, actor- and case-bound decision evidence, and case lifecycle orchestration.
 
 ## Governance checks
@@ -16,6 +16,7 @@ The initial implementation establishes framework-neutral governance domain and a
 These checks are independent and must not be conflated.
 
 See:
+- [Council and Review Profiles](docs/architecture/COUNCIL-AND-REVIEW-PROFILES.md)
 - [Governance Foundation](docs/architecture/GOVERNANCE-FOUNDATION.md)
 - [Domain Ownership](docs/architecture/DOMAIN-OWNERSHIP-AND-BOUNDARIES.md)
 - [Delegation, Conflict and Recusal](docs/architecture/DELEGATION-CONFLICT-AND-RECUSAL.md)
