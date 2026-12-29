@@ -1,0 +1,53 @@
+name: Governance Maven Model
+
+on:
+  pull_request:
+    paths:
+      - "pom.xml"
+      - "numou-governance-domain/**"
+      - "numou-governance-application/**"
+      - ".github/workflows/governance-maven.yml"
+  push:
+    branches: [main]
+    paths:
+      - "pom.xml"
+      - "numou-governance-domain/**"
+      - "numou-governance-application/**"
+      - ".github/workflows/governance-maven.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: governance-maven-model-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: governance
+      - uses: actions/checkout@v4
+        with:
+          repository: andalus-ai/numu
+          ref: main
+          path: numu-core
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      - name: Install shared Maven parent
+        run: mvn -B -ntp -f numu-core/core/parent/pom.xml install
+      - name: Install canonical Foundation
+        run: >-
+          mvn -B -ntp -f numu-core/core/pom.xml
+          -pl foundation/numou-foundation-domain -am install -DskipTests
+      - name: Validate Governance reactor
+        run: mvn -B -ntp -f governance/pom.xml validate
+      - name: Run Governance domain and application tests
+        run: mvn -B -ntp -f governance/pom.xml -pl numou-governance-domain,numou-governance-application -am test
