@@ -94,14 +94,14 @@ public final class GovernanceCaseApplicationService {
         return evaluation;
     }
 
-    public void issueResolution(GovernanceExecutionContext context, UUID resolutionId,
+    public void issueResolution(GovernanceExecutionContext context, UUID decisionId, UUID resolutionId,
                                 String resolutionNumber, String title, String operativeText,
                                 java.time.Instant issuedAt, java.time.Instant effectiveAt,
                                 AuthorityDecision authority) {
         Objects.requireNonNull(context, "context");
         Objects.requireNonNull(authority, "authority");
         if (!authority.authorized()) throw new IllegalArgumentException("governance authority is required");
-        GovernanceDecision decision = repository.findDecision(context.tenantId(), resolutionId)
+        GovernanceDecision decision = repository.findDecision(context.tenantId(), decisionId)
                 .orElseThrow(() -> new IllegalArgumentException("governance decision not found"));
         if (!authority.mandateId().equals(decision.mandateId()))
             throw new IllegalArgumentException("authority mandate does not govern this decision");
