@@ -44,6 +44,7 @@ public final class GovernanceCaseApplicationService {
 
     public void beginDeliberation(GovernanceExecutionContext context, UUID caseId,
                                   GovernanceDeliberation session, GovernanceAuthorityEvidence authority) {
+        Objects.requireNonNull(context, "context");
         Objects.requireNonNull(session, "session");
         GovernanceCase current = repository.findCase(context.tenantId(), caseId)
                 .orElseThrow(() -> new IllegalArgumentException("governance case not found"));
@@ -96,6 +97,16 @@ public final class GovernanceCaseApplicationService {
 
         List<GovernanceVote> votes = repository.findVotes(context.tenantId(), caseId);
         DecisionEvaluation evaluation = decisionEvaluator.evaluate(caseId, quorumPolicy, eligibleVoters, votes);
+        if (evaluation.result() == DecisionEvaluation.Result.NO_QUORUM
+                || evaluation.result() == DecisionEvaluation.Result.TIED) {
+            return evaluation;
+        }
+        if (nature == GovernanceDecision.Nature.APPROVAL
+                && evaluation.result() != DecisionEvaluation.Result.APPROVED)
+            throw new IllegalArgumentException("approval decision requires an approved vote result");
+        if (nature == GovernanceDecision.Nature.REJECTION
+                && evaluation.result() != DecisionEvaluation.Result.REJECTED)
+            throw new IllegalArgumentException("rejection decision requires a rejected vote result");
         GovernanceDecision decision = new GovernanceDecision(decisionId, current.id(), current.frameworkId(),
                 current.mandateId(), nature, evaluation.result(), outcomeCode, rationale,
                 clock.instant(), decisionRevision, null, null);
