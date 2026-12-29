@@ -49,6 +49,14 @@ class GovernanceDecisionEvaluatorTest {
                 List.of(vote(c, GovernanceVote.Choice.APPROVE))));
     }
 
+    @Test void rejectsBallotsFromAnotherCase() {
+        var policy = new QuorumPolicy(2, 1, new BigDecimal("0.50"));
+        var foreign = new GovernanceVote(UUID.randomUUID(), UUID.randomUUID(), a,
+                GovernanceVote.Choice.APPROVE, Instant.parse("2026-12-29T00:00:00Z"));
+        assertThrows(IllegalArgumentException.class,
+                () -> evaluator.evaluate(caseId, policy, Set.of(a,b), List.of(foreign)));
+    }
+
     @Test void reportsTieRatherThanSilentlyBreakingIt() {
         var policy = new QuorumPolicy(2, 2, new BigDecimal("0.50"));
         var result = evaluator.evaluate(caseId, policy, Set.of(a,b),
