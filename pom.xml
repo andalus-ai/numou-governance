@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>tech.kayys.numou</groupId>
+        <artifactId>numou-parent</artifactId>
+        <version>0.1.0-SNAPSHOT</version>
+        <relativePath/>
+    </parent>
+    <artifactId>numou-governance</artifactId>
+    <packaging>pom</packaging>
+    <name>Numou Governance</name>
+    <description>Domain-neutral governance frameworks, mandates, authority and formal decisions.</description>
+    <modules>
+        <module>numou-governance-domain</module>
+        <module>numou-governance-application</module>
+    </modules>
+    <repositories>
+        <repository>
+            <id>github</id>
+            <url>https://maven.pkg.github.com/andalus-ai/numu</url>
+        </repository>
+    </repositories>
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>tech.kayys.numou</groupId>
+                <artifactId>numou-bom</artifactId>
+                <version>0.1.0-SNAPSHOT</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+    <distributionManagement>
+        <repository>
+            <id>github</id>
+            <name>GitHub Packages - Numou Governance</name>
+            <url>https://maven.pkg.github.com/andalus-ai/numou-governance</url>
+        </repository>
+    </distributionManagement>
+</project>
