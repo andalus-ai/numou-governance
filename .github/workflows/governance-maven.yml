@@ -6,6 +6,7 @@ on:
       - "pom.xml"
       - "numou-governance-domain/**"
       - "numou-governance-application/**"
+      - "numou-governance-adapter/**"
       - ".github/workflows/governance-maven.yml"
   push:
     branches: [main]
@@ -13,6 +14,7 @@ on:
       - "pom.xml"
       - "numou-governance-domain/**"
       - "numou-governance-application/**"
+      - "numou-governance-adapter/**"
       - ".github/workflows/governance-maven.yml"
   workflow_dispatch:
 
@@ -49,5 +51,5 @@ jobs:
           -pl foundation/numou-foundation-domain -am install -DskipTests
       - name: Validate Governance reactor
         run: mvn -B -ntp -f governance/pom.xml validate
-      - name: Run Governance domain and application tests
-        run: mvn -B -ntp -f governance/pom.xml -pl numou-governance-domain,numou-governance-application -am test
+      - name: Run Governance domain, application and adapter tests
+        run: mvn -B -ntp -f governance/pom.xml -pl numou-governance-domain,numou-governance-application,numou-governance-adapter -am test
