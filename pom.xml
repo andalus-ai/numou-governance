@@ -23,17 +23,6 @@
             <url>https://maven.pkg.github.com/andalus-ai/numu</url>
         </repository>
     </repositories>
-    <dependencyManagement>
-        <dependencies>
-            <dependency>
-                <groupId>tech.kayys.numou</groupId>
-                <artifactId>numou-bom</artifactId>
-                <version>0.1.0-SNAPSHOT</version>
-                <type>pom</type>
-                <scope>import</scope>
-            </dependency>
-        </dependencies>
-    </dependencyManagement>
     <distributionManagement>
         <repository>
             <id>github</id>
