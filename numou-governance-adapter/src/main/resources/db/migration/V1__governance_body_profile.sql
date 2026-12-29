@@ -43,6 +43,9 @@ CREATE TABLE governance.body_profile_revision (
                 AND quorum_minimum_affirmative_ratio IS NULL)
             OR
             (decision_mode IN ('VOTING', 'CONSENSUS')
+                AND quorum_minimum_eligible_voters IS NOT NULL
+                AND quorum_minimum_votes IS NOT NULL
+                AND quorum_minimum_affirmative_ratio IS NOT NULL
                 AND quorum_minimum_eligible_voters >= 1
                 AND quorum_minimum_votes >= 1
                 AND quorum_minimum_votes <= quorum_minimum_eligible_voters
