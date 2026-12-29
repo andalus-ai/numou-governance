@@ -30,12 +30,13 @@ class GovernanceCaseApplicationServiceTest {
         var service = service(repository);
         var vote = new GovernanceVote(UUID.randomUUID(), caseId, actor,
                 GovernanceVote.Choice.APPROVE, now);
-        var eligible = new ParticipationDecision(true, ParticipationDecision.Reason.ELIGIBLE, null, null);
+        var eligible = new GovernanceParticipationEvidence(caseId, actor,
+                new ParticipationDecision(true, ParticipationDecision.Reason.ELIGIBLE, null, null));
         service.recordVote(context(actor), vote, eligible);
         assertEquals(1, repository.votes.size());
 
-        var ineligible = new ParticipationDecision(false,
-                ParticipationDecision.Reason.ACTIVE_CONFLICT, UUID.randomUUID(), null);
+        var ineligible = new GovernanceParticipationEvidence(caseId, new ActorRef("person:other"),
+                new ParticipationDecision(false, ParticipationDecision.Reason.ACTIVE_CONFLICT, UUID.randomUUID(), null));
         var second = new GovernanceVote(UUID.randomUUID(), caseId, new ActorRef("person:other"),
                 GovernanceVote.Choice.REJECT, now);
         assertThrows(IllegalArgumentException.class,
@@ -49,7 +50,8 @@ class GovernanceCaseApplicationServiceTest {
         var service = service(repository);
         var vote = new GovernanceVote(UUID.randomUUID(), caseId, new ActorRef("person:other"),
                 GovernanceVote.Choice.APPROVE, now);
-        var eligible = new ParticipationDecision(true, ParticipationDecision.Reason.ELIGIBLE, null, null);
+        var eligible = new GovernanceParticipationEvidence(caseId, vote.voter(),
+                new ParticipationDecision(true, ParticipationDecision.Reason.ELIGIBLE, null, null));
         assertThrows(IllegalArgumentException.class,
                 () -> service.recordVote(context(actor), vote, eligible));
         assertTrue(repository.votes.isEmpty());
