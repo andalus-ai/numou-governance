@@ -20,7 +20,7 @@ class GovernanceDecisionEvaluatorTest {
 
     @Test void approvesWhenQuorumAndAffirmativeThresholdAreMet() {
         var policy = new QuorumPolicy(3, 2, new BigDecimal("0.60"));
-        var result = evaluator.evaluate(policy, Set.of(a,b,c), List.of(
+        var result = evaluator.evaluate(caseId, policy, Set.of(a,b,c), List.of(
                 vote(a, GovernanceVote.Choice.APPROVE), vote(b, GovernanceVote.Choice.APPROVE),
                 vote(c, GovernanceVote.Choice.REJECT)));
         assertEquals(DecisionEvaluation.Result.APPROVED, result.result());
@@ -29,7 +29,7 @@ class GovernanceDecisionEvaluatorTest {
 
     @Test void abstentionsCountTowardQuorumButNotAffirmativeRatio() {
         var policy = new QuorumPolicy(3, 3, new BigDecimal("0.60"));
-        var result = evaluator.evaluate(policy, Set.of(a,b,c), List.of(
+        var result = evaluator.evaluate(caseId, policy, Set.of(a,b,c), List.of(
                 vote(a, GovernanceVote.Choice.APPROVE), vote(b, GovernanceVote.Choice.ABSTAIN),
                 vote(c, GovernanceVote.Choice.REJECT)));
         assertEquals(DecisionEvaluation.Result.REJECTED, result.result());
@@ -37,21 +37,21 @@ class GovernanceDecisionEvaluatorTest {
 
     @Test void reportsNoQuorumWhenMinimumVoteCountIsNotMet() {
         var policy = new QuorumPolicy(3, 2, new BigDecimal("0.50"));
-        var result = evaluator.evaluate(policy, Set.of(a,b,c), List.of(vote(a, GovernanceVote.Choice.APPROVE)));
+        var result = evaluator.evaluate(caseId, policy, Set.of(a,b,c), List.of(vote(a, GovernanceVote.Choice.APPROVE)));
         assertEquals(DecisionEvaluation.Result.NO_QUORUM, result.result());
     }
 
     @Test void rejectsDuplicateAndIneligibleBallots() {
         var policy = new QuorumPolicy(2, 1, new BigDecimal("0.50"));
-        assertThrows(IllegalArgumentException.class, () -> evaluator.evaluate(policy, Set.of(a,b),
+        assertThrows(IllegalArgumentException.class, () -> evaluator.evaluate(caseId, policy, Set.of(a,b),
                 List.of(vote(a, GovernanceVote.Choice.APPROVE), vote(a, GovernanceVote.Choice.REJECT))));
-        assertThrows(IllegalArgumentException.class, () -> evaluator.evaluate(policy, Set.of(a,b),
+        assertThrows(IllegalArgumentException.class, () -> evaluator.evaluate(caseId, policy, Set.of(a,b),
                 List.of(vote(c, GovernanceVote.Choice.APPROVE))));
     }
 
     @Test void reportsTieRatherThanSilentlyBreakingIt() {
         var policy = new QuorumPolicy(2, 2, new BigDecimal("0.50"));
-        var result = evaluator.evaluate(policy, Set.of(a,b),
+        var result = evaluator.evaluate(caseId, policy, Set.of(a,b),
                 List.of(vote(a, GovernanceVote.Choice.APPROVE), vote(b, GovernanceVote.Choice.REJECT)));
         assertEquals(DecisionEvaluation.Result.TIED, result.result());
     }
