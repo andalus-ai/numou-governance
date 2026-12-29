@@ -8,8 +8,9 @@ import java.util.Set;
 
 /** Pure ballot evaluator. The caller must supply voters already cleared for participation. */
 public final class GovernanceDecisionEvaluator {
-    public DecisionEvaluation evaluate(QuorumPolicy policy, Set<ActorRef> eligibleVoters,
+    public DecisionEvaluation evaluate(java.util.UUID caseId, QuorumPolicy policy, Set<ActorRef> eligibleVoters,
                                        List<GovernanceVote> votes) {
+        Objects.requireNonNull(caseId, "caseId");
         Objects.requireNonNull(policy, "policy");
         Objects.requireNonNull(eligibleVoters, "eligibleVoters");
         Objects.requireNonNull(votes, "votes");
@@ -20,6 +21,8 @@ public final class GovernanceDecisionEvaluator {
         Set<ActorRef> seen = new HashSet<>();
         int approve = 0, reject = 0, abstain = 0;
         for (GovernanceVote vote : votes) {
+            if (!caseId.equals(vote.caseId()))
+                throw new IllegalArgumentException("ballot belongs to a different governance case");
             if (!eligibleVoters.contains(vote.voter()))
                 throw new IllegalArgumentException("ballot cast by an ineligible participant");
             if (!seen.add(vote.voter()))
