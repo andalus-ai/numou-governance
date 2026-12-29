@@ -7,7 +7,7 @@ Governance owns governance frameworks, bodies, mandates, authority, deliberation
 ## Modules
 - `numou-governance-domain`: typed references, governance framework/body/mandate, effective-dated appointment/authority assignment, delegation-chain validation, conflict-of-interest and recusal models, governance cases and deliberation sessions, quorum/vote evaluation, immutable decisions and formal resolutions, versioned council/review profiles.
 - `numou-governance-application`: trusted execution context, tenant-scoped authority/participation/case ports, actor- and case-bound decision evidence, and case lifecycle orchestration.
-- `numou-governance-adapter`: JDBC persistence adapters and PostgreSQL migrations. The initial adapter persists immutable governance body profile revisions.
+- `numou-governance-adapter`: JDBC persistence adapters and PostgreSQL migrations for immutable body-profile revisions, authority evaluation read models, and tenant-scoped participation safeguard records.
 
 ## Governance checks
 1. **Security authorization** — whether the actor may access/invoke the operation (owned by Security).
@@ -35,7 +35,7 @@ See:
 - Head advancement uses compare-and-set semantics. A stale or skipped revision fails instead of silently overwriting a newer profile.
 - Tenant ID is part of every profile key and lookup predicate.
 - Database constraints enforce revision uniqueness, supported profile/decision values and quorum invariants.
-- This first persistence slice does not yet persist frameworks, mandates, appointments, authority assignments, cases, ballots, decisions or resolutions.
+- Authority read models persist frameworks, mandates, appointments and authority assignments. Participation read models persist conflict declarations and recusals. Governance cases, sessions, ballots, decisions and resolutions remain future persistence slices.
 
 ## Implementation status
 M1–M4 establish the domain and application model, including authority/delegation/participation safeguards, case orchestration and council/review profiles. M5 begins production persistence with the profile revision adapter. Durable event delivery, the remaining aggregate repositories, REST/gRPC APIs and operational Security/Gamelan/Document integration remain future work.
