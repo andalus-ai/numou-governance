@@ -19,7 +19,7 @@ public final class EvaluateGovernanceAuthority {
         var framework = repository.findFramework(context.tenantId(), request.frameworkId()).orElse(null);
         var mandate = repository.findMandate(context.tenantId(), request.mandateId()).orElse(null);
         var appointment = repository.findAppointment(context.tenantId(), request.appointmentId()).orElse(null);
-        var assignments = repository.findAssignments(context.tenantId(), request.frameworkId(), context.actor());
+        var assignments = repository.findAssignmentsForEvaluation(context.tenantId(), request.frameworkId(), context.actor());
         return evaluator.evaluate(framework, mandate, appointment, assignments, context.actor(),
                 request.decisionType(), request.requestedOutcome(), request.effectiveAt());
     }
