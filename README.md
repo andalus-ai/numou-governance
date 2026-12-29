@@ -6,7 +6,7 @@ The initial implementation establishes framework-neutral governance domain and a
 
 ## Modules
 - `numou-governance-domain`: typed references, governance framework/body/mandate, effective-dated appointment/authority assignment, delegation-chain validation, conflict-of-interest and recusal models, governance cases and deliberation sessions, quorum/vote evaluation, immutable decisions and formal resolutions.
-- `numou-governance-application`: trusted execution context, tenant-scoped read ports and authority/participation use cases.
+- `numou-governance-application`: trusted execution context, tenant-scoped authority/participation/case ports, actor- and case-bound decision evidence, and case lifecycle orchestration.
 
 ## Governance checks
 1. **Security authorization** — whether the actor may access/invoke the operation (owned by Security).
@@ -29,4 +29,4 @@ See:
 - Security authorization, workflow execution, evidence storage, audit delivery and business-operation execution remain external responsibilities.
 
 ## Implementation status
-M1–M3 provide domain/application contract slices and automated tests. JDBC persistence, durable event delivery, API, production Security integration, Gamelan integration and operational readiness remain future work.
+M1–M3 provide domain models and application orchestration contracts with automated tests. Case transitions and decision finalization are expressed as atomic repository-port operations; production adapters are not included. JDBC persistence, migrations, durable event delivery, APIs, production Security/Gamelan/Document integration and operational readiness remain future work.
