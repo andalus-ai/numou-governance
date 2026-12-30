@@ -360,10 +360,10 @@ public final class PostgresGovernanceCaseRepository implements GovernanceCaseRep
         try (PreparedStatement insert = connection.prepareStatement("""
                 INSERT INTO governance.governance_outbox
                 (tenant_id, event_id, decision_id, event_type, schema_version,
-                 subject_type, subject_value, occurred_at, payload)
-                VALUES (?, ?, ?, 'GovernanceDecisionRecorded', 1, ?, ?, ?,
+                 subject_type, subject_value, decision_type, occurred_at, payload)
+                VALUES (?, ?, ?, 'GovernanceDecisionRecorded', 1, ?, ?, ?, ?,
                     jsonb_build_object(
-                        'eventId', ?, 'tenantId', ?, 'subjectType', ?, 'subjectValue', ?,
+                        'eventId', ?, 'tenantId', ?, 'subjectType', ?, 'subjectValue', ?, 'decisionType', ?,
                         'decisionId', ?, 'caseId', ?, 'frameworkId', ?, 'mandateId', ?,
                         'nature', ?, 'result', ?, 'outcomeCode', ?, 'rationale', ?,
                         'decidedAt', ?, 'decisionRevision', ?, 'supersedesDecisionId', ?,
