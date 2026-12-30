@@ -129,6 +129,29 @@ class PostgresGovernanceCaseRepositoryIntegrationTest {
     }
 
     @Test
+    void resolutionCanOnlyBeIssuedForApprovedBindingDecision() {
+        var governanceCase = openCase("CASE-RESOLUTION");
+        repository.createCase(TENANT, governanceCase);
+        var deliberating = governanceCase.beginDeliberation();
+        var session = new GovernanceDeliberation(UUID.randomUUID(), governanceCase.id(), BODY,
+                "SESSION-RESOLUTION", NOW, null, new ActorRef("person:chair"),
+                GovernanceDeliberation.Status.OPEN, 1);
+        repository.beginDeliberation(TENANT, governanceCase.revision(), deliberating, session);
+        var decision = new GovernanceDecision(UUID.randomUUID(), governanceCase.id(), FRAMEWORK, MANDATE,
+                GovernanceDecision.Nature.BINDING_RESOLUTION, DecisionEvaluation.Result.APPROVED,
+                "ADOPT_POLICY", "Adopted after deliberation", NOW.plusSeconds(30), 1, null, null);
+        var closed = deliberating.close(decision.decidedAt());
+        repository.finalizeCase(TENANT, deliberating.revision(), closed, decision,
+                event(decision, "governance-case-resolution"));
+
+        var resolution = GovernanceResolution.issue(UUID.randomUUID(), decision, "RES-001",
+                "Approved policy", "The policy is adopted.", NOW.plusSeconds(40), NOW.plusSeconds(60));
+        repository.issueResolution(TENANT, resolution);
+
+        assertEquals(resolution, repository.findResolution(TENANT, resolution.id()).orElseThrow());
+    }
+
+    @Test
     void outboxFailureRollsBackCaseClosureAndDecisionInsert() throws Exception {
         var governanceCase = openCase("CASE-ROLLBACK");
         repository.createCase(TENANT, governanceCase);
