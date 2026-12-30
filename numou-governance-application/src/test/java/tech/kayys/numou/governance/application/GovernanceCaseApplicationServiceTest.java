@@ -122,7 +122,7 @@ class GovernanceCaseApplicationServiceTest {
 
     private GovernanceCase governanceCase(GovernanceCase.Status status, int revision) {
         return new GovernanceCase(caseId, frameworkId, mandateId, "GOV-01", "Budget",
-                "BUDGET_APPROVAL", actor, now, status, revision);
+                "SYIRKAH_CALCULATION_APPROVAL", actor, now, status, revision);
     }
 
     private static final class InMemoryRepository implements GovernanceCaseRepository {
