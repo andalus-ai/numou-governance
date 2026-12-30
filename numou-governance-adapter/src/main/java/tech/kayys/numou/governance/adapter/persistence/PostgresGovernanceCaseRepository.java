@@ -34,6 +34,8 @@ public final class PostgresGovernanceCaseRepository implements GovernanceCaseRep
     public void createCase(String tenantId, GovernanceCase governanceCase) {
         requireTenant(tenantId);
         Objects.requireNonNull(governanceCase, "governanceCase");
+        if (governanceCase.status() != GovernanceCase.Status.OPEN || governanceCase.revision() != 1)
+            throw new IllegalArgumentException("new cases must start OPEN at revision 1");
         inTransaction(tenantId, connection -> {
             String sql = """
                     INSERT INTO governance.governance_case
@@ -202,19 +204,25 @@ public final class PostgresGovernanceCaseRepository implements GovernanceCaseRep
                     INSERT INTO governance.governance_deliberation
                     (tenant_id, deliberation_id, case_id, body_id, session_reference,
                      started_at, ended_at, chair, status, revision)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    SELECT ?, ?, c.case_id, m.body_id, ?, ?, ?, ?, ?, ?
+                    FROM governance.governance_case c
+                    JOIN governance.mandate m
+                      ON m.tenant_id = c.tenant_id AND m.mandate_id = c.mandate_id
+                    WHERE c.tenant_id = ? AND c.case_id = ? AND m.body_id = ?
                     """)) {
                 insert.setString(1, tenantId);
                 insert.setObject(2, session.id());
-                insert.setObject(3, session.caseId());
-                insert.setObject(4, session.bodyId());
-                insert.setString(5, session.sessionReference());
-                insert.setTimestamp(6, Timestamp.from(session.startedAt()));
-                setInstant(insert, 7, session.endedAt());
-                insert.setString(8, session.chair().value());
-                insert.setString(9, session.status().name());
-                insert.setInt(10, session.revision());
-                insert.executeUpdate();
+                insert.setString(3, session.sessionReference());
+                insert.setTimestamp(4, Timestamp.from(session.startedAt()));
+                setInstant(insert, 5, session.endedAt());
+                insert.setString(6, session.chair().value());
+                insert.setString(7, session.status().name());
+                insert.setInt(8, session.revision());
+                insert.setString(9, tenantId);
+                insert.setObject(10, session.caseId());
+                insert.setObject(11, session.bodyId());
+                if (insert.executeUpdate() != 1)
+                    throw new IllegalArgumentException("deliberation body does not match the case mandate");
             }
             return null;
         });
