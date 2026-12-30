@@ -165,11 +165,11 @@ class PostgresGovernanceCaseRepositoryIntegrationTest {
 
         execute("""
                 CREATE OR REPLACE FUNCTION governance.reject_outbox_insert()
-                RETURNS trigger LANGUAGE plpgsql AS $
+                RETURNS trigger LANGUAGE plpgsql AS $$
                 BEGIN
                     RAISE EXCEPTION 'forced outbox persistence failure';
                 END;
-                $;
+                $$;
                 """);
         execute("""
                 CREATE TRIGGER reject_governance_outbox
