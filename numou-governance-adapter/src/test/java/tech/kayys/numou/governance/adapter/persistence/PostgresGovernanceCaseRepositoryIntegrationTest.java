@@ -100,10 +100,17 @@ class PostgresGovernanceCaseRepositoryIntegrationTest {
                 DecisionEvaluation.Result.APPROVED, "APPROVE", "Approved by the governing body",
                 now.plusSeconds(300), 1, null, null);
 
+        GovernanceCase staleClosed = new GovernanceCase(opened.id(), opened.frameworkId(),
+                opened.mandateId(), opened.caseNumber(), opened.title(), opened.decisionType(),
+                opened.openedBy(), opened.openedAt(), GovernanceCase.Status.CLOSED, opened.revision() + 1);
+        GovernanceDecision staleDecision = new GovernanceDecision(UUID.randomUUID(), opened.id(),
+                frameworkId, mandateId, GovernanceDecision.Nature.BINDING_RESOLUTION,
+                DecisionEvaluation.Result.APPROVED, "APPROVE", "Stale finalization attempt",
+                now.plusSeconds(300), 1, null, null);
         assertThrows(PostgresGovernanceCaseRepository.OptimisticCaseRevisionException.class,
-                () -> repository.finalizeCase("tenant-a", opened.revision(), closed, decision));
+                () -> repository.finalizeCase("tenant-a", opened.revision(), staleClosed, staleDecision));
         assertEquals(deliberating, repository.findCase("tenant-a", opened.id()).orElseThrow());
-        assertTrue(repository.findDecision("tenant-a", decision.id()).isEmpty());
+        assertTrue(repository.findDecision("tenant-a", staleDecision.id()).isEmpty());
 
         repository.finalizeCase("tenant-a", deliberating.revision(), closed, decision);
         assertEquals(closed, repository.findCase("tenant-a", opened.id()).orElseThrow());
