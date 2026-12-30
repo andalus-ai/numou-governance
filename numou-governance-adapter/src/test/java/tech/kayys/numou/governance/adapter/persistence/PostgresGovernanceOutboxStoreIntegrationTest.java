@@ -79,7 +79,7 @@ class PostgresGovernanceOutboxStoreIntegrationTest {
         execute("DELETE FROM governance.governance_case");
         execute("DELETE FROM governance.mandate");
         execute("DELETE FROM governance.framework");
-        try (Statement statement = admin.getConnection().createStatement()) {
+        try (Connection connection = admin.getConnection(); Statement statement = connection.createStatement()) {
             statement.execute("INSERT INTO governance.framework "
                     + "(tenant_id, framework_id, subject_type, subject_value, name, revision, active) VALUES "
                     + "('" + TENANT + "', '" + FRAMEWORK + "', 'ORGANIZATION', 'org-1', 'Framework', 1, true)");
@@ -115,6 +115,27 @@ class PostgresGovernanceOutboxStoreIntegrationTest {
         assertEquals(2, second.message().attempts());
         assertFalse(outbox.markPublished(TENANT, eventId, first.token(), NOW.plusSeconds(12)));
         assertTrue(outbox.markPublished(TENANT, eventId, second.token(), NOW.plusSeconds(13)));
+    }
+
+    @Test
+    void concurrentClaimSkipsRowsAlreadyLockedByAnotherWorker() throws Exception {
+        UUID eventId = persistDecision("CALC-SKIP-LOCKED");
+        try (Connection blocker = admin.getConnection()) {
+            blocker.setAutoCommit(false);
+            try (var lock = blocker.prepareStatement("""
+                    SELECT event_id FROM governance.governance_outbox
+                    WHERE tenant_id = ? AND event_id = ? FOR UPDATE
+                    """)) {
+                lock.setString(1, TENANT);
+                lock.setObject(2, eventId);
+                try (var rows = lock.executeQuery()) { assertTrue(rows.next()); }
+            }
+            assertTrue(outbox.claimDue(TENANT, NOW, 10, "worker-contender",
+                    Duration.ofSeconds(30)).isEmpty());
+            blocker.rollback();
+        }
+        assertEquals(1, outbox.claimDue(TENANT, NOW, 10, "worker-after-lock",
+                Duration.ofSeconds(30)).size());
     }
 
     @Test
