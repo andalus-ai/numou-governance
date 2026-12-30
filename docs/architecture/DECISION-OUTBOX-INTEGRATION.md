@@ -10,6 +10,7 @@ Governance decisions can authorize a downstream bounded context to proceed, but 
 - stable event ID derived from the immutable decision ID;
 - tenant ID from trusted `GovernanceExecutionContext`;
 - typed `SubjectRef` identifying the governed subject without copying its master data;
+- the governed case decision type, allowing consumers to validate the exact decision workflow;
 - immutable `GovernanceDecision`;
 - trusted actor reference, decision time and correlation ID.
 
