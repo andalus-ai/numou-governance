@@ -46,3 +46,13 @@ Only an approved decision with the expected subject type and decision type may a
 - Syirkah owns calculation snapshots, calculation-to-partner-ledger materialization and its local approval-evidence projection.
 - Security still authorizes access independently from Governance authority.
 - Outbox delivery does not imply successful Syirkah materialization, Finance posting or cash settlement.
+
+## Outbox delivery worker
+
+`GovernanceOutboxDispatcher` runs as an independently scheduled worker for one tenant at a time. It claims due events through `PostgresGovernanceOutboxStore` using PostgreSQL `FOR UPDATE SKIP LOCKED`, increments the attempt count, and assigns a bounded lease with a fresh fencing token. Expired in-flight leases can be reclaimed by another worker.
+
+The dispatcher passes the stored JSON envelope unchanged to the `GovernanceDecisionEventPublisher` port. A successful publish is acknowledged only when the current lease token still matches. A failed publish clears the lease and schedules exponential retry (capped at 15 minutes); events reaching the configured attempt ceiling move to `DEAD`. A stale worker cannot acknowledge or overwrite a newer lease.
+
+Delivery is at-least-once, not exactly-once: a process can publish successfully and crash before acknowledgement. Every consumer must persist its event-ID deduplication result atomically with its own projection. The worker is deliberately transport- and scheduler-neutral; deployment wiring supplies a broker publisher, tenant scheduler, worker identity, batch size, lease duration and maximum attempts. The database role used by the worker must have tenant-scoped access to the outbox tables and must set `app.tenant_id` for each claim/ack transaction.
+
+The worker does not synchronously call Syirkah from Governance finalization and does not claim that downstream processing has completed.
