@@ -16,6 +16,7 @@ public record GovernanceDecisionRecorded(
         UUID eventId,
         String tenantId,
         SubjectRef subject,
+        String decisionType,
         GovernanceDecision decision,
         ActorRef recordedBy,
         Instant occurredAt,
@@ -24,6 +25,7 @@ public record GovernanceDecisionRecorded(
         Objects.requireNonNull(eventId, "eventId");
         tenantId = required(tenantId, "tenantId");
         Objects.requireNonNull(subject, "subject");
+        decisionType = required(decisionType, "decisionType");
         Objects.requireNonNull(decision, "decision");
         Objects.requireNonNull(recordedBy, "recordedBy");
         Objects.requireNonNull(occurredAt, "occurredAt");
