@@ -51,10 +51,13 @@ public final class PostgresGovernanceParticipationCommandRepository
             try (PreparedStatement s=c.prepareStatement("""
                 UPDATE governance.conflict_of_interest SET status=?, revision=revision+1, updated_at=now()
                  WHERE tenant_id=? AND conflict_id=? AND revision=?
+                   AND ((? = 'CONFIRMED' AND status = 'DECLARED')
+                     OR (? IN ('RESOLVED','DISMISSED') AND status IN ('DECLARED','CONFIRMED')))
                 RETURNING actor, related_subject_type, related_subject_value, decision_type,
                           governance_case_id, valid_from, valid_until, revision
                 """)) {
                 s.setString(1,status.name()); s.setString(2,tenant); s.setObject(3,id); s.setInt(4,expected);
+                s.setString(5,status.name()); s.setString(6,status.name());
                 try(ResultSet r=s.executeQuery()) {
                     if(!r.next()) throw new OptimisticParticipationRevisionException("conflict",id,expected);
                     ConflictOfInterest v=new ConflictOfInterest(id,new tech.kayys.numou.governance.domain.ActorRef(r.getString(1)),
@@ -94,10 +97,11 @@ public final class PostgresGovernanceParticipationCommandRepository
             try(PreparedStatement s=c.prepareStatement("""
                 UPDATE governance.recusal SET status=?,revision=revision+1,updated_at=now()
                  WHERE tenant_id=? AND recusal_id=? AND revision=?
+                   AND status = 'ACTIVE' AND ? IN ('WITHDRAWN','EXPIRED')
                 RETURNING actor,governance_case_id,governed_subject_type,governed_subject_value,
                           decision_type,reason,valid_from,valid_until,revision
                 """)) {
-                s.setString(1,status.name());s.setString(2,tenant);s.setObject(3,id);s.setInt(4,expected);
+                s.setString(1,status.name());s.setString(2,tenant);s.setObject(3,id);s.setInt(4,expected);s.setString(5,status.name());
                 try(ResultSet r=s.executeQuery()) {
                     if(!r.next()) throw new OptimisticParticipationRevisionException("recusal",id,expected);
                     Recusal v=new Recusal(id,new tech.kayys.numou.governance.domain.ActorRef(r.getString(1)),
