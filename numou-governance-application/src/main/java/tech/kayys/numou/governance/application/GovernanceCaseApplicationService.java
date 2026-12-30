@@ -81,7 +81,22 @@ public final class GovernanceCaseApplicationService {
                                                String outcomeCode, String rationale, int decisionRevision,
                                                QuorumPolicy quorumPolicy, Set<ActorRef> eligibleVoters,
                                                GovernanceAuthorityEvidence authority) {
+        return finalizeDecision(context, caseId, decisionId, nature, outcomeCode, rationale,
+                decisionRevision, quorumPolicy, eligibleVoters, authority,
+                new SubjectRef("GOVERNANCE_CASE", caseId.toString()));
+    }
+
+    /**
+     * Finalizes a decision for an explicitly typed external subject. The
+     * repository must atomically persist the case, decision and outbox event.
+     */
+    public DecisionEvaluation finalizeDecision(GovernanceExecutionContext context, UUID caseId,
+                                               UUID decisionId, GovernanceDecision.Nature nature,
+                                               String outcomeCode, String rationale, int decisionRevision,
+                                               QuorumPolicy quorumPolicy, Set<ActorRef> eligibleVoters,
+                                               GovernanceAuthorityEvidence authority, SubjectRef subject) {
         Objects.requireNonNull(context, "context");
+        Objects.requireNonNull(subject, "subject");
         Objects.requireNonNull(nature, "nature");
         Objects.requireNonNull(outcomeCode, "outcomeCode");
         Objects.requireNonNull(rationale, "rationale");
@@ -111,7 +126,13 @@ public final class GovernanceCaseApplicationService {
                 current.mandateId(), nature, evaluation.result(), outcomeCode, rationale,
                 clock.instant(), decisionRevision, null, null);
         GovernanceCase closed = current.close(decision.decidedAt());
-        repository.finalizeCase(context.tenantId(), current.revision(), closed, decision);
+        UUID eventId = UUID.nameUUIDFromBytes(
+                ("numou-governance:decision-recorded:" + decision.id())
+                        .getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        GovernanceDecisionRecorded event = new GovernanceDecisionRecorded(
+                eventId, context.tenantId(), subject, current.decisionType(), decision, context.actor(),
+                decision.decidedAt(), context.correlationId());
+        repository.finalizeCase(context.tenantId(), current.revision(), closed, decision, event);
         return evaluation;
     }
 

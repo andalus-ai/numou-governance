@@ -127,10 +127,7 @@ class PostgresGovernanceParticipationRepositoryIntegrationTest {
                 if (path.startsWith("/db/migration/V1")) {
                     s.execute("DROP SCHEMA IF EXISTS governance CASCADE");
                 }
-                for (String sql : migration.split(";")) {
-                    String command = sql.strip();
-                    if (!command.isEmpty()) s.execute(command);
-                }
+                s.execute(migration);
             }
         }
     }
