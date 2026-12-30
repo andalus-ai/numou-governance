@@ -366,8 +366,8 @@ public final class PostgresGovernanceCaseRepository implements GovernanceCaseRep
                         'eventId', ?, 'tenantId', ?, 'subjectType', ?, 'subjectValue', ?,
                         'decisionId', ?, 'caseId', ?, 'frameworkId', ?, 'mandateId', ?,
                         'nature', ?, 'result', ?, 'outcomeCode', ?, 'rationale', ?,
-                        'decidedAt', ?, 'decisionRevision', ?, 'recordedBy', ?,
-                        'occurredAt', ?, 'correlationId', ?
+                        'decidedAt', ?, 'decisionRevision', ?, 'supersedesDecisionId', ?,
+                        'supersessionReason', ?, 'recordedBy', ?, 'occurredAt', ?, 'correlationId', ?
                     ))
                 """)) {
             insert.setString(1, event.tenantId());
@@ -390,9 +390,12 @@ public final class PostgresGovernanceCaseRepository implements GovernanceCaseRep
             insert.setString(18, decision.rationale());
             insert.setString(19, decision.decidedAt().toString());
             insert.setInt(20, decision.revision());
-            insert.setString(21, event.recordedBy().value());
-            insert.setString(22, event.occurredAt().toString());
-            insert.setString(23, event.correlationId());
+            insert.setString(21, decision.supersedesDecisionId() == null
+                    ? null : decision.supersedesDecisionId().toString());
+            insert.setString(22, decision.supersessionReason());
+            insert.setString(23, event.recordedBy().value());
+            insert.setString(24, event.occurredAt().toString());
+            insert.setString(25, event.correlationId());
             insert.executeUpdate();
         }
     }
