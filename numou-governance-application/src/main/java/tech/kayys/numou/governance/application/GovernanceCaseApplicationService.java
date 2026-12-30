@@ -130,7 +130,7 @@ public final class GovernanceCaseApplicationService {
                 ("numou-governance:decision-recorded:" + decision.id())
                         .getBytes(java.nio.charset.StandardCharsets.UTF_8));
         GovernanceDecisionRecorded event = new GovernanceDecisionRecorded(
-                eventId, context.tenantId(), subject, decision, context.actor(),
+                eventId, context.tenantId(), subject, current.decisionType(), decision, context.actor(),
                 decision.decidedAt(), context.correlationId());
         repository.finalizeCase(context.tenantId(), current.revision(), closed, decision, event);
         return evaluation;
