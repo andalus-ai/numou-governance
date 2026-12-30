@@ -47,6 +47,27 @@ class GovernanceCaseApplicationServiceTest {
                         .getBytes(java.nio.charset.StandardCharsets.UTF_8)), event.eventId());
     }
 
+    @Test void noQuorumDoesNotCloseCaseOrPublishDecisionEvent() {
+        var repository = new InMemoryRepository();
+        repository.governanceCase = governanceCase(GovernanceCase.Status.DELIBERATING, 2);
+        var service = new GovernanceCaseApplicationService(repository,
+                new GovernanceDecisionEvaluator(), Clock.fixed(now, ZoneOffset.UTC));
+        var authorityDecision = new AuthorityDecision(true, AuthorityDecision.Reason.AUTHORIZED,
+                Set.of("APPROVE_CALCULATION"), mandateId, UUID.randomUUID());
+        var authority = new GovernanceAuthorityEvidence(actor, frameworkId, mandateId,
+                "SYIRKAH_CALCULATION_APPROVAL", "APPROVE_CALCULATION", authorityDecision);
+
+        var result = service.finalizeDecision(context(actor), caseId, UUID.randomUUID(),
+                GovernanceDecision.Nature.APPROVAL, "APPROVE_CALCULATION", "Awaiting quorum",
+                1, new QuorumPolicy(1, 1, BigDecimal.ONE), Set.of(actor), authority,
+                new SubjectRef("SYIRKAH_CALCULATION", "calculation-2026-001"));
+
+        assertEquals(DecisionEvaluation.Result.NO_QUORUM, result.result());
+        assertEquals(GovernanceCase.Status.DELIBERATING, repository.governanceCase.status());
+        assertTrue(repository.decisions.isEmpty());
+        assertTrue(repository.recordedEvents.isEmpty());
+    }
+
     @Test void openingCaseRequiresTrustedActorToMatchOpener() {
         var repository = new InMemoryRepository();
         var service = service(repository);
