@@ -45,8 +45,8 @@ public final class PostgresGovernanceOutboxStore implements GovernanceOutboxStor
                            AND (delivery_state = 'PENDING'
                                 OR (delivery_state = 'IN_FLIGHT' AND lease_until <= ?))
                          ORDER BY next_attempt_at, occurred_at, event_id
-                         FOR UPDATE SKIP LOCKED
                          LIMIT ?
+                         FOR UPDATE SKIP LOCKED
                     )
                     UPDATE governance.governance_outbox o
                        SET delivery_state = 'IN_FLIGHT',
