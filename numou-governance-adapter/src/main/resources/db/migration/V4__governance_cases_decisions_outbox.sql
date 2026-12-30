@@ -1,4 +1,8 @@
 -- Governance case lifecycle, immutable decisions and transactional integration outbox.
+ALTER TABLE governance.mandate
+    ADD CONSTRAINT uq_governance_mandate_framework_scope
+    UNIQUE (tenant_id, mandate_id, framework_id);
+
 CREATE TABLE governance.governance_case (
     tenant_id varchar(128) NOT NULL,
     case_id uuid NOT NULL,
@@ -13,6 +17,7 @@ CREATE TABLE governance.governance_case (
     revision integer NOT NULL,
     PRIMARY KEY (tenant_id, case_id),
     UNIQUE (tenant_id, case_number),
+    UNIQUE (tenant_id, case_id, framework_id, mandate_id),
     CHECK (length(trim(tenant_id)) > 0),
     CHECK (length(trim(case_number)) > 0),
     CHECK (length(trim(title)) > 0),
@@ -22,8 +27,8 @@ CREATE TABLE governance.governance_case (
     CHECK (revision >= 1),
     FOREIGN KEY (tenant_id, framework_id)
         REFERENCES governance.framework (tenant_id, framework_id),
-    FOREIGN KEY (tenant_id, mandate_id)
-        REFERENCES governance.mandate (tenant_id, mandate_id)
+    FOREIGN KEY (tenant_id, mandate_id, framework_id)
+        REFERENCES governance.mandate (tenant_id, mandate_id, framework_id)
 );
 
 CREATE INDEX ix_governance_case_status
@@ -89,14 +94,15 @@ CREATE TABLE governance.governance_decision (
     supersession_reason text,
     PRIMARY KEY (tenant_id, decision_id),
     UNIQUE (tenant_id, case_id, revision),
-    FOREIGN KEY (tenant_id, case_id)
-        REFERENCES governance.governance_case (tenant_id, case_id),
+    UNIQUE (tenant_id, case_id, decision_id),
+    FOREIGN KEY (tenant_id, case_id, framework_id, mandate_id)
+        REFERENCES governance.governance_case (tenant_id, case_id, framework_id, mandate_id),
     FOREIGN KEY (tenant_id, framework_id)
         REFERENCES governance.framework (tenant_id, framework_id),
     FOREIGN KEY (tenant_id, mandate_id)
         REFERENCES governance.mandate (tenant_id, mandate_id),
-    FOREIGN KEY (tenant_id, supersedes_decision_id)
-        REFERENCES governance.governance_decision (tenant_id, decision_id),
+    FOREIGN KEY (tenant_id, case_id, supersedes_decision_id)
+        REFERENCES governance.governance_decision (tenant_id, case_id, decision_id),
     CHECK (nature IN ('OPINION', 'RECOMMENDATION', 'APPROVAL', 'REJECTION', 'BINDING_RESOLUTION')),
     CHECK (result IN ('APPROVED', 'REJECTED', 'NO_QUORUM', 'TIED')),
     CHECK (length(trim(outcome_code)) > 0),
