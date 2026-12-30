@@ -29,9 +29,14 @@ public interface GovernanceCaseRepository {
      */
     boolean recordVoteIfAbsent(String tenantId, GovernanceVote vote);
 
-    /** Atomically closes the case and persists its immutable decision. */
+    /**
+     * Atomically closes the case, persists its immutable decision and appends
+     * the integration event to the transactional outbox. Implementations must
+     * not publish the event before commit or persist it in a second transaction.
+     */
     void finalizeCase(String tenantId, int expectedCaseRevision,
-                      GovernanceCase closedCase, GovernanceDecision decision);
+                      GovernanceCase closedCase, GovernanceDecision decision,
+                      GovernanceDecisionRecorded event);
 
     /** Persists a resolution once; duplicate resolution identifiers must fail safely. */
     void issueResolution(String tenantId, GovernanceResolution resolution);
