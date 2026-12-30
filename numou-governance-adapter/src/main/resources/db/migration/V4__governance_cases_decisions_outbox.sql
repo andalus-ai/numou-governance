@@ -146,6 +146,7 @@ CREATE TABLE governance.governance_outbox (
     schema_version integer NOT NULL,
     subject_type varchar(128) NOT NULL,
     subject_value varchar(256) NOT NULL,
+    decision_type varchar(128) NOT NULL,
     occurred_at timestamptz NOT NULL,
     payload jsonb NOT NULL,
     delivery_state varchar(16) NOT NULL DEFAULT 'PENDING',
@@ -164,6 +165,7 @@ CREATE TABLE governance.governance_outbox (
     CHECK (schema_version > 0),
     CHECK (length(trim(subject_type)) > 0),
     CHECK (length(trim(subject_value)) > 0),
+    CHECK (length(trim(decision_type)) > 0),
     CHECK (delivery_state IN ('PENDING', 'IN_FLIGHT', 'PUBLISHED', 'DEAD')),
     CHECK (attempts >= 0),
     CHECK (
