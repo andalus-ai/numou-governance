@@ -375,27 +375,29 @@ public final class PostgresGovernanceCaseRepository implements GovernanceCaseRep
             insert.setObject(3, decision.id());
             insert.setString(4, event.subject().type());
             insert.setString(5, event.subject().value());
-            insert.setTimestamp(6, Timestamp.from(event.occurredAt()));
-            insert.setString(7, event.eventId().toString());
-            insert.setString(8, event.tenantId());
-            insert.setString(9, event.subject().type());
-            insert.setString(10, event.subject().value());
-            insert.setString(11, decision.id().toString());
-            insert.setString(12, decision.caseId().toString());
-            insert.setString(13, decision.frameworkId().toString());
-            insert.setString(14, decision.mandateId().toString());
-            insert.setString(15, decision.nature().name());
-            insert.setString(16, decision.result().name());
-            insert.setString(17, decision.outcomeCode());
-            insert.setString(18, decision.rationale());
-            insert.setString(19, decision.decidedAt().toString());
-            insert.setInt(20, decision.revision());
-            insert.setString(21, decision.supersedesDecisionId() == null
+            insert.setString(6, event.decisionType());
+            insert.setTimestamp(7, Timestamp.from(event.occurredAt()));
+            insert.setString(8, event.eventId().toString());
+            insert.setString(9, event.tenantId());
+            insert.setString(10, event.subject().type());
+            insert.setString(11, event.subject().value());
+            insert.setString(12, event.decisionType());
+            insert.setString(13, decision.id().toString());
+            insert.setString(14, decision.caseId().toString());
+            insert.setString(15, decision.frameworkId().toString());
+            insert.setString(16, decision.mandateId().toString());
+            insert.setString(17, decision.nature().name());
+            insert.setString(18, decision.result().name());
+            insert.setString(19, decision.outcomeCode());
+            insert.setString(20, decision.rationale());
+            insert.setString(21, decision.decidedAt().toString());
+            insert.setInt(22, decision.revision());
+            insert.setString(23, decision.supersedesDecisionId() == null
                     ? null : decision.supersedesDecisionId().toString());
-            insert.setString(22, decision.supersessionReason());
-            insert.setString(23, event.recordedBy().value());
-            insert.setString(24, event.occurredAt().toString());
-            insert.setString(25, event.correlationId());
+            insert.setString(24, decision.supersessionReason());
+            insert.setString(25, event.recordedBy().value());
+            insert.setString(26, event.occurredAt().toString());
+            insert.setString(27, event.correlationId());
             insert.executeUpdate();
         }
     }
