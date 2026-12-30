@@ -37,7 +37,7 @@ public final class GovernanceOutboxDispatcher {
             try {
                 publisher.publish(lease.message());
                 if (store.markPublished(tenantId, lease.message().eventId(),
-                        lease.token(), Instant.now())) published++;
+                        lease.token(), now)) published++;
                 else fenced++;
             } catch (Exception failure) {
                 boolean terminal = lease.message().attempts() >= maxAttempts;
