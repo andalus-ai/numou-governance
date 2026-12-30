@@ -28,8 +28,13 @@ public record GovernanceDecisionRecorded(
         Objects.requireNonNull(recordedBy, "recordedBy");
         Objects.requireNonNull(occurredAt, "occurredAt");
         correlationId = required(correlationId, "correlationId");
-        if (occurredAt.isBefore(decision.decidedAt()))
-            throw new IllegalArgumentException("event time cannot precede the recorded decision");
+        UUID expectedEventId = UUID.nameUUIDFromBytes(
+                ("numou-governance:decision-recorded:" + decision.id())
+                        .getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        if (!eventId.equals(expectedEventId))
+            throw new IllegalArgumentException("event ID must be stable for the immutable decision");
+        if (!occurredAt.equals(decision.decidedAt()))
+            throw new IllegalArgumentException("event time must equal the decision timestamp");
     }
 
     private static String required(String value, String name) {
