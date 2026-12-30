@@ -163,8 +163,13 @@ CREATE TABLE governance.governance_outbox (
     CHECK (length(trim(subject_value)) > 0),
     CHECK (delivery_state IN ('PENDING', 'IN_FLIGHT', 'PUBLISHED', 'DEAD')),
     CHECK (attempts >= 0),
-    CHECK ((delivery_state = 'IN_FLIGHT') =
-           (lease_owner IS NOT NULL AND lease_token IS NOT NULL AND lease_until IS NOT NULL))
+    CHECK (
+        (delivery_state = 'IN_FLIGHT'
+            AND lease_owner IS NOT NULL AND lease_token IS NOT NULL AND lease_until IS NOT NULL)
+        OR
+        (delivery_state <> 'IN_FLIGHT'
+            AND lease_owner IS NULL AND lease_token IS NULL AND lease_until IS NULL)
+    )
 );
 
 CREATE INDEX ix_governance_outbox_dispatch
