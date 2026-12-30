@@ -10,6 +10,7 @@ Governance decisions can authorize a downstream bounded context to proceed, but 
 - stable event ID derived from the immutable decision ID;
 - tenant ID from trusted `GovernanceExecutionContext`;
 - typed `SubjectRef` identifying the governed subject without copying its master data;
+- the governed case decision type, allowing consumers to validate the exact decision workflow;
 - immutable `GovernanceDecision`;
 - trusted actor reference, decision time and correlation ID.
 
@@ -25,9 +26,9 @@ The legacy `finalizeDecision` overload publishes a `GOVERNANCE_CASE` subject ref
 3. persist the immutable decision;
 4. append the event to the governance outbox.
 
-The event must not be sent to a broker before commit or inserted in a second transaction. Delivery is at-least-once; consumers must deduplicate by event ID. A future persistence adapter must implement this contract in its database transaction.
+The event must not be sent to a broker before commit or inserted in a second transaction. Delivery is at-least-once; consumers must deduplicate by event ID. `PostgresGovernanceCaseRepository` implements this contract by updating the case, inserting the immutable decision and inserting the JSONB outbox envelope on one JDBC connection and transaction. PostgreSQL row-level security is enabled for the case, deliberation, vote, decision, resolution and outbox tables. Delivery is intentionally a separate worker concern.
 
-## Syirkah calculation approval mapping
+## Persistence implementation\n\nMigration `V4__governance_cases_decisions_outbox.sql` adds tenant-scoped tables and constraints for the case lifecycle, deliberations, unique participant ballots, immutable decision lineage, formal resolutions and outbox delivery state. The repository uses transaction-local tenant context, explicit tenant predicates, optimistic case revisions and row locking to serialize ballot insertion against case finalization.\n\n## Syirkah calculation approval mapping
 
 A Syirkah integration uses `SubjectRef("SYIRKAH_CALCULATION", calculationId)`. Governance remains domain-neutral and does not receive or store the calculation hash, agreement terms, currency or Sharia policy data.
 
