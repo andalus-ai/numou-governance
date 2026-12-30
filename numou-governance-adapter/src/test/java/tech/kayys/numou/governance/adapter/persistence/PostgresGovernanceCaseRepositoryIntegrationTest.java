@@ -111,7 +111,7 @@ class PostgresGovernanceCaseRepositoryIntegrationTest {
                 ("numou-governance:decision-recorded:" + decision.id()).getBytes(StandardCharsets.UTF_8));
         var event = new GovernanceDecisionRecorded(eventId, TENANT,
                 new SubjectRef("SYIRKAH_CALCULATION", "calculation-001"),
-                decision, new ActorRef("person:chair"), decision.decidedAt(), "corr-001");
+                "SYIRKAH_CALCULATION_APPROVAL", decision, new ActorRef("person:chair"), decision.decidedAt(), "corr-001");
 
         repository.finalizeCase(TENANT, deliberating.revision(), closed, decision, event);
 
@@ -121,6 +121,8 @@ class PostgresGovernanceCaseRepositoryIntegrationTest {
         assertEquals(1, count("governance.governance_outbox"));
         assertEquals("SYIRKAH_CALCULATION", scalarString(
                 "SELECT subject_type FROM governance.governance_outbox WHERE tenant_id = '" + TENANT + "'"));
+        assertEquals("SYIRKAH_CALCULATION_APPROVAL", scalarString(
+                "SELECT decision_type FROM governance.governance_outbox WHERE tenant_id = '" + TENANT + "'"));
         assertEquals("calculation-001", scalarString(
                 "SELECT subject_value FROM governance.governance_outbox WHERE tenant_id = '" + TENANT + "'"));
         assertTrue(scalarString(
@@ -232,7 +234,8 @@ class PostgresGovernanceCaseRepositoryIntegrationTest {
         UUID eventId = UUID.nameUUIDFromBytes(
                 ("numou-governance:decision-recorded:" + decision.id()).getBytes(StandardCharsets.UTF_8));
         return new GovernanceDecisionRecorded(eventId, TENANT,
-                new SubjectRef("SYIRKAH_CALCULATION", calculationId), decision,
+                new SubjectRef("SYIRKAH_CALCULATION", calculationId),
+                "SYIRKAH_CALCULATION_APPROVAL", decision,
                 new ActorRef("person:chair"), decision.decidedAt(), "corr-rollback");
     }
 
