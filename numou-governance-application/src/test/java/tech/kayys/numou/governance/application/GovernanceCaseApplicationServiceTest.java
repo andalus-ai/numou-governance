@@ -3,7 +3,9 @@ package tech.kayys.numou.governance.application;
 import org.junit.jupiter.api.Test;
 import tech.kayys.numou.governance.domain.*;
 import java.time.Instant;
-import java.time.Clock;\nimport java.time.ZoneOffset;\nimport java.math.BigDecimal;
+import java.time.Clock;
+import java.time.ZoneOffset;
+import java.math.BigDecimal;
 import java.util.*;
 import static org.junit.jupiter.api.Assertions.*;
 
