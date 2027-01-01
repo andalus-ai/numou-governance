@@ -9,6 +9,7 @@
   <description>Framework-neutral governance model and authority invariants.</description>
   <dependencies>
     <dependency><groupId>tech.kayys.numou</groupId><artifactId>numou-foundation</artifactId><version>${project.version}</version></dependency>
+    <dependency><groupId>tech.kayys.numou</groupId><artifactId>numou-event-domain</artifactId><version>${project.version}</version></dependency>
     <dependency><groupId>org.junit.jupiter</groupId><artifactId>junit-jupiter</artifactId><scope>test</scope></dependency>
   </dependencies>
 </project>
