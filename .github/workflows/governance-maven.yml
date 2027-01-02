@@ -49,6 +49,10 @@ jobs:
         run: >-
           mvn -B -ntp -f numu-core/core/pom.xml
           -pl foundation/numou-foundation-domain -am install -DskipTests
+      - name: Install canonical Event domain contract
+        run: >-
+          mvn -B -ntp -f numu-core/core/event/pom.xml
+          -pl event-domain -am install -DskipTests
       - name: Validate Governance reactor
         run: mvn -B -ntp -f governance/pom.xml validate
       - name: Run Governance domain, application and adapter tests
